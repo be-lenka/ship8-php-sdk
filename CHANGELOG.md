@@ -10,7 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `ReturnOrderApi::getReturns()` — `GET /api/app/returnOrder/getReturns` for
   polling return-order status by Return Order No., Sales Order No. or Tracking
-  No. Returns an empty array when Ship8 has no matching return order.
+  No. An unknown return order throws `ApiException` (Ship8 answers with a
+  "... not exists." business error, not an empty list).
 - `ReturnOrderStatusDto` and `ReturnOrderItemStatusDto` models backing the
   return-status lookup. The line quantities (`qtyReturned` and the
   sellable-excellent / sellable-medium / non-sellable-damaged split) stay null

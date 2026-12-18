@@ -44,9 +44,12 @@ class ReturnOrderApi extends AbstractApi
      * quantities (qtyReturned and the sellable / damaged split) stay empty
      * until the return order is Completed, see ReturnOrderStatusEnum.
      *
-     * @return ReturnOrderStatusDto[] empty when Ship8 has no matching return order
+     * Ship8 answers an unknown return order with a business error
+     * ("... not exists."), so a miss throws ApiException, not an empty array.
      *
-     * @throws ApiException
+     * @return ReturnOrderStatusDto[]
+     *
+     * @throws ApiException also when no return order matches
      */
     public function getReturns(
         string $customerCode,

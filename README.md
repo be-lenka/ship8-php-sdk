@@ -158,7 +158,9 @@ try {
 ## Checking return order status
 
 `ReturnOrderApi::getReturns()` returns the matching return orders as
-`ReturnOrderStatusDto[]` (an empty array when nothing matches). Filter by
+`ReturnOrderStatusDto[]`. When nothing matches, Ship8 answers with a business
+error ("... not exists."), so the call throws `ApiException` instead of
+returning an empty array. Filter by
 Return Order No., Sales Order No. or Tracking No.; filters left null are not
 sent. The line quantities (`qtyReturned` and the sellable / damaged split)
 stay null until the return order is `Completed`:
