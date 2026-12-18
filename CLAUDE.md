@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What is This?
 
-**Ship8 PHP SDK** — typed PHP client for the Ship8 fulfillment/3PL platform. Wraps 16 API endpoints across order, shipment, inbound PO, receiving, release, return, product, inventory, invoice, and freight quote operations. Handles JWT authentication, result envelope unwrapping, and model serialization.
+**Ship8 PHP SDK** — typed PHP client for the Ship8 fulfillment/3PL platform. Wraps 17 API endpoints across order, shipment, inbound PO, receiving, release, return, product, inventory, invoice, and freight quote operations. Handles JWT authentication, result envelope unwrapping, and model serialization.
 
 ## Folder Structure
 
@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 lib/
 ├── Api/              11 API resource classes (OrderApi, ShipmentApi, etc.)
 │   └── AbstractApi   Base transport + ResultDto unwrap
-├── Model/            44 DTOs + enums (OrderCreationDto, ShipmentDto, etc.)
+├── Model/            47 DTOs + enums (OrderCreationDto, ShipmentDto, etc.)
 │   └── AbstractModel Property bag + ArrayAccess + JSON mapping
 ├── Auth.php          JWT token request/refresh handler
 ├── Configuration.php Host, credentials, debug settings

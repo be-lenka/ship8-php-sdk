@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `ReturnOrderApi::getReturns()` — `GET /api/app/returnOrder/getReturns` for
+  polling return-order status by Return Order No., Sales Order No. or Tracking
+  No. An unknown return order throws `ApiException` (Ship8 answers with a
+  "... not exists." business error, not an empty list).
+- `ReturnOrderStatusDto` and `ReturnOrderItemStatusDto` models backing the
+  return-status lookup. The line quantities (`qtyReturned` and the
+  sellable-excellent / sellable-medium / non-sellable-damaged split) stay null
+  until the return order is Completed.
+- `ReturnOrderStatusEnum` with the return statuses (`Pending`, `Initiated`,
+  `Processing`, `Completed`, `Cancelled`) and line statuses (`Open`,
+  `Returned`, `Cancelled`).
+- `resources/swagger.json` refreshed from the Ship8 portal (adds the
+  `getReturns` path and its schemas only).
 - `ReceivingApi::getStatus()` — `GET /api/app/receiving/get` for reading
   receiving-order progress and short/over-receipt variance without opening the
   Ship8 portal.

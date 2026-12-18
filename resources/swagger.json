@@ -1086,6 +1086,99 @@
         ]
       }
     },
+    "/api/app/returnOrder/getReturns": {
+      "get": {
+        "tags": [
+          "ReturnOrder"
+        ],
+        "summary": "Get Return Orders",
+        "description": "Get the return orders of the customer by Return Order No., Sales Order No. or Tracking No.",
+        "parameters": [
+          {
+            "name": "customerCode",
+            "in": "query",
+            "description": "customerCode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "returnOrderNo",
+            "in": "query",
+            "description": "returnOrderNo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "salesOrderNo",
+            "in": "query",
+            "description": "salesOrderNo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trackingNo",
+            "in": "query",
+            "description": "trackingNo",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultDto[List[ReturnOrders.API.ReturnOrderStatusDto]]"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JwtBearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/app/shipment/get": {
       "get": {
         "tags": [
@@ -3886,6 +3979,35 @@
         "additionalProperties": false,
         "description": "Result Dto"
       },
+      "ResultDto[List[ReturnOrders.API.ReturnOrderStatusDto]]": {
+        "type": "object",
+        "properties": {
+          "successful": {
+            "type": "boolean",
+            "description": "Indicate business handle result (Not http result)"
+          },
+          "code": {
+            "type": "string",
+            "description": "Result Code",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "description": "Result Message",
+            "nullable": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnOrders.API.ReturnOrderStatusDto"
+            },
+            "description": "Result Data",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Result Dto"
+      },
       "ResultDto[Order.Dtos.EstimatedShippingCostResultDto]": {
         "type": "object",
         "properties": {
@@ -4259,6 +4381,57 @@
         },
         "additionalProperties": false
       },
+      "ReturnOrders.API.ReturnOrderItemStatusDto": {
+        "type": "object",
+        "properties": {
+          "itemNo": {
+            "type": "string",
+            "description": "Item No.",
+            "nullable": true
+          },
+          "itemUpc": {
+            "type": "string",
+            "description": "Item UPC",
+            "nullable": true
+          },
+          "itemQty": {
+            "type": "number",
+            "description": "Quantity to Return",
+            "format": "double"
+          },
+          "qtyReturned": {
+            "type": "number",
+            "description": "Quantity Returned. Empty until the return order is Completed.",
+            "format": "double",
+            "nullable": true
+          },
+          "sellableExcellentQty": {
+            "type": "number",
+            "description": "Sellable - Excellent Qty. Empty until the return order is Completed.",
+            "format": "double",
+            "nullable": true
+          },
+          "sellableMediumQty": {
+            "type": "number",
+            "description": "Sellable - Medium Qty. Empty until the return order is Completed.",
+            "format": "double",
+            "nullable": true
+          },
+          "nonSellableDamagedQty": {
+            "type": "number",
+            "description": "Non-Sellable - Damaged Qty. Empty until the return order is Completed.",
+            "format": "double",
+            "nullable": true
+          },
+          "lineStatus": {
+            "type": "string",
+            "description": "Line status: Open / Returned / Cancelled",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Line level return status of a return order."
+      },
       "ReturnOrders.API.ReturnOrderOutDto": {
         "type": "object",
         "properties": {
@@ -4365,6 +4538,56 @@
         },
         "additionalProperties": false,
         "description": "Return Order Info"
+      },
+      "ReturnOrders.API.ReturnOrderStatusDto": {
+        "type": "object",
+        "properties": {
+          "returnOrderNo": {
+            "type": "string",
+            "description": "Return Order No.",
+            "nullable": true
+          },
+          "salesOrderNo": {
+            "type": "string",
+            "description": "Sales Order No.",
+            "nullable": true
+          },
+          "customerCode": {
+            "type": "string",
+            "description": "Customer Code",
+            "nullable": true
+          },
+          "createdDate": {
+            "type": "string",
+            "description": "Created Date",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "description": "Return status: Pending / Initiated / Processing / Completed / Cancelled",
+            "nullable": true
+          },
+          "lastStatusChangeDate": {
+            "type": "string",
+            "description": "Last Status Change Date. Approximate: other updates of the return order also change it.",
+            "format": "date-time"
+          },
+          "trackingNo": {
+            "type": "string",
+            "description": "Tracking No. For return orders from Redo it is the Redo return ID.",
+            "nullable": true
+          },
+          "orderItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnOrders.API.ReturnOrderItemStatusDto"
+            },
+            "description": "Line level return detail.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Return order status returned to the customer."
       },
       "ValidationErrorResponse": {
         "type": "object",

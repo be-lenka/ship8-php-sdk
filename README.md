@@ -155,6 +155,45 @@ try {
 }
 ```
 
+## Checking return order status
+
+`ReturnOrderApi::getReturns()` returns the matching return orders as
+`ReturnOrderStatusDto[]`. When nothing matches, Ship8 answers with a business
+error ("... not exists."), so the call throws `ApiException` instead of
+returning an empty array. Filter by
+Return Order No., Sales Order No. or Tracking No.; filters left null are not
+sent. The line quantities (`qtyReturned` and the sellable / damaged split)
+stay null until the return order is `Completed`:
+
+```php
+use BeLenka\Ship8\Api\ReturnOrderApi;
+use BeLenka\Ship8\Model\ReturnOrderStatusEnum;
+
+$returnApi = new ReturnOrderApi(null, $config);
+
+foreach ($returnApi->getReturns('ACME', 'RMA-001') as $return) {
+    printf("Return %s — %s\n", $return->getReturnOrderNo(), $return->getStatus());
+    if ($return->getStatus() !== ReturnOrderStatusEnum::COMPLETED) {
+        continue;
+    }
+    foreach ($return->getOrderItems() ?? [] as $line) {
+        printf(
+            "  %s: returned %s of %s (excellent %s, medium %s, damaged %s)\n",
+            $line->getItemNo(),
+            $line->getQtyReturned(),
+            $line->getItemQty(),
+            $line->getSellableExcellentQty(),
+            $line->getSellableMediumQty(),
+            $line->getNonSellableDamagedQty()
+        );
+    }
+}
+```
+
+`ReturnOrderStatusEnum` holds the return statuses (`Pending`, `Initiated`,
+`Processing`, `Completed`, `Cancelled`) and the line statuses (`Open`,
+`Returned`, `Cancelled`).
+
 ## Checking receiving progress
 
 `ReceivingApi::getStatus()` returns a `ReceivingStatusDto` — the receiving
@@ -314,6 +353,7 @@ if (is_callable([$inv, 'getInventoryDetails'])) {
 | `ReceivingApi`              | `getStatus`                  | `GET  /api/app/receiving/get`                                     |
 | `ReleaseSOApi`              | `create`                     | `POST /api/app/releaseSO/create`                                  |
 | `ReturnOrderApi`            | `create`                     | `POST /api/app/returnOrder/create`                                |
+| `ReturnOrderApi`            | `getReturns`                 | `GET  /api/app/returnOrder/getReturns`                            |
 | `InvoiceApi`                | `list`                       | `GET  /api/app/invoice/list`                                      |
 | `CompanyApi`                | `getBondedDCCompany`         | `GET  /api/app/company/getBondedDCCompany`                        |
 | `CustomerFreightQuoteApi`   | `getEstimatedShippingCost`   | `POST /api/app/customerFreightQuote/getEstimatedShippingCost`     |
@@ -365,9 +405,9 @@ The SDK provides complete implementation coverage of the Ship8 OpenAPI specifica
 
 | Metric | Coverage |
 |--------|----------|
-| API Endpoints | 16/16 (100%) |
-| Request/Response Models | 29/29 (100%) |
-| Total Implemented Models | 46 |
+| API Endpoints | 17/17 (100%) |
+| Request/Response Models | 31/31 (100%) |
+| Total Implemented Models | 49 |
 
 ### Implemented Resources
 
@@ -379,7 +419,7 @@ The SDK provides complete implementation coverage of the Ship8 OpenAPI specifica
 - **InboundPO** (2 endpoints) — Create inbound POs (standard & EEC bonded DC)
 - **Receiving** (2 endpoints) — Create receiving orders & query receiving status
 - **ReleaseSO** (1 endpoint) — Create release SO
-- **Return** (1 endpoint) — Create return orders
+- **Return** (2 endpoints) — Create return orders & query return status
 - **Invoice** (1 endpoint) — List invoices
 - **CustomerFreightQuote** (1 endpoint) — Estimate shipping costs
 
